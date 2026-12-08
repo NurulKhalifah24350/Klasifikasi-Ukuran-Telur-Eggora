@@ -1,0 +1,45 @@
+# Python environments and generated cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local configuration and HTTPS credentials
+.env
+.env.*
+!.env.example
+cert.pem
+key.pem
+
+# Local application state and generated results
+histori.db
+uploads/
+static/results/
+measurement/measurements.csv
+measurement_debug/
+
+# Training data, diagnostics, and large local archives
+/ada telur/
+/banyak telur flash/
+/coco_cache/
+/dataset_gabungan_persiapan/
+/flash_annotations_draft/
+/flash_annotations_draft_v2/
+/flash_training_candidate/
+/foto_hp_latih/
+/negative_to_collect/
+/pribadi/
+/roboflow/
+/runs/
+/sebutir telur flash/
+/tanpa telur/
+/uji/
+/yolo26n.pt
+*.zip
+
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log

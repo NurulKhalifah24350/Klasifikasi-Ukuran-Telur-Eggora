@@ -1,0 +1,7 @@
+Flask>=3.0.0
+ultralytics==8.4.165
+numpy>=1.23.0
+Pillow>=7.1.2
+opencv-contrib-python>=4.8.0
+cryptography>=42.0.0
+pytest>=8.0.0

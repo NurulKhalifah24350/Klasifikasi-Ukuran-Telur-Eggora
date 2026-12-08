@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Klasifikasi Ukuran Telur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <header class="hero hero-full" id="top" style="--hero-bg: url('{{ url_for('static', filename='img/hero-bg.jpg') }}')">
+      <div class="container">
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a class="brand" href="{{ url_for('index') }}"><span class="brand-egg" aria-hidden="true"></span>EGGORA</a>
+          <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="is-active" aria-current="page">Beranda</a>
+            <a href="{{ url_for('histori') }}">Histori</a>
+            <a href="{{ url_for('klasifikasi') }}">Mulai</a>
+          </div>
+        </nav>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">ANALISIS CITRA</p>
+            <h1><span class="h1-accent">EGGORA</span>Klasifikasi Ukuran Telur Terukur</h1>
+            <p class="hero-description">Unggah gambar telur untuk mendeteksi objek, mengukur dimensi, dan mengklasifikasikan ukuran telur secara otomatis menggunakan pengolahan citra digital dan machine learning.</p>
+            <a class="hero-cta" href="{{ url_for('klasifikasi') }}">Mulai Klasifikasi</a>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <span class="board"></span>
+            <span class="egg-shape"></span>
+            <span class="spark spark-1"></span>
+            <span class="spark spark-2"></span>
+            <span class="spark spark-3"></span>
+            <img src="{{ url_for('static', filename='img/hero-telur.jpg') }}" alt="" onload="this.parentElement.classList.add('has-img')" onerror="this.hidden=true">
+          </div>
+        </div>
+      </div>
+    </header>
+  </body>
+</html>

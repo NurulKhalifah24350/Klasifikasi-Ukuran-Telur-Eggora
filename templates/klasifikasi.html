@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Klasifikasi Ukuran Telur - Eggora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <header class="hero hero-compact" id="top" style="--hero-bg: url('{{ url_for('static', filename='img/hero-bg.jpg') }}')">
+      <div class="container">
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a class="brand" href="{{ url_for('index') }}"><span class="brand-egg" aria-hidden="true"></span>Klasifikasi Telur</a>
+          <div class="nav-links">
+            <a href="{{ url_for('index') }}">Beranda</a>
+            <a href="{{ url_for('histori') }}">Histori</a>
+            <a href="{{ url_for('klasifikasi') }}" class="is-active" aria-current="page">Mulai</a>
+          </div>
+        </nav>
+        <div class="hero-copy">
+          <p class="eyebrow">ANALISIS CITRA</p>
+          <h1>Klasifikasi Ukuran Telur</h1>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="tool-section torn-top" id="alat">
+        <span class="decor decor-egg decor-a" aria-hidden="true"></span>
+        <span class="decor decor-egg decor-b" aria-hidden="true"></span>
+        <span class="decor decor-dash decor-c" aria-hidden="true"></span>
+        <div class="container content-grid">
+          <section class="panel upload-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">INPUT</p>
+                <h2>Upload Foto</h2>
+              </div>
+              <span class="step-number">01</span>
+            </div>
+            <div class="input-tabs" role="tablist" aria-label="Pilih sumber gambar">
+              <button id="cameraTab" type="button" role="tab" aria-controls="cameraSource" class="input-tab" data-mode="camera" aria-selected="false">Scan kamera</button>
+              <button id="uploadTab" type="button" role="tab" aria-controls="uploadSource" class="input-tab is-active" data-mode="upload" aria-selected="true">Upload gambar</button>
+            </div>
+
+            <div class="source-panel camera-source" id="cameraSource" role="tabpanel" aria-labelledby="cameraTab" hidden>
+              <div class="camera-preview">
+                <video id="cameraVideo" autoplay muted playsinline aria-label="Pratinjau kamera" hidden></video>
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                  <span class="camera-target" aria-hidden="true">CAM</span>
+                  <strong>Kamera belum aktif</strong>
+                  <span>Aktifkan kamera, arahkan ke telur, lalu klik Mulai Klasifikasi</span>
+                </div>
+              </div>
+              <div class="camera-actions">
+                <button type="button" class="secondary-action" id="startCamera">Aktifkan Kamera</button>
+                <button type="button" class="quiet-action" id="stopCamera" hidden>Tutup Kamera</button>
+              </div>
+              <button type="button" class="start-button" id="cameraClassify" disabled>Mulai Klasifikasi <span aria-hidden="true">→</span></button>
+              <p class="control-status" id="cameraStatus" role="status">Kamera belum aktif.</p>
+            </div>
+
+            <div class="source-panel upload-source" id="uploadSource" role="tabpanel" aria-labelledby="uploadTab">
+              <form id="uploadForm" enctype="multipart/form-data">
+                <label class="dropzone" for="fileInput">
+                  <input id="fileInput" type="file" name="file" accept=".jpg,.jpeg,.png" required>
+                  <span class="upload-symbol" aria-hidden="true">↑</span>
+                  <strong>Pilih gambar untuk dianalisis</strong>
+                  <span class="file-hint" id="fileName" aria-live="polite">JPG atau PNG · maksimal 16 MB</span>
+                </label>
+                <button type="submit" id="uploadClassify">Mulai Klasifikasi <span aria-hidden="true">→</span></button>
+              </form>
+              <p class="control-status" id="uploadStatus" role="status"></p>
+            </div>
+          </section>
+
+          <section class="panel result-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">OUTPUT</p>
+                <h2>Hasil Deteksi</h2>
+              </div>
+              <span class="step-number">02</span>
+            </div>
+            <img id="resultImage" alt="Hasil deteksi telur" hidden>
+            <div class="empty-state" id="emptyState">
+              <span class="empty-symbol" aria-hidden="true">IMG</span>
+              <strong>Belum ada gambar</strong>
+              <span>Hasil analisis akan muncul di area ini setelah klasifikasi dijalankan</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Hasil klasifikasi: tersembunyi sampai pengguna menjalankan klasifikasi -->
+      <section class="band-orange torn-top summary-panel" id="summaryPanel" hidden>
+        <span class="decor decor-egg decor-d" aria-hidden="true"></span>
+        <span class="decor decor-egg decor-e" aria-hidden="true"></span>
+        <div class="container">
+          <div class="section-heading">
+            <p class="panel-kicker">RINGKASAN</p>
+            <h2>Hasil Klasifikasi</h2>
+          </div>
+          <div class="stats">
+            <div class="stat-card stat-mint">
+              <span>Total Telur</span>
+              <strong id="totalCount">0</strong>
+            </div>
+            <div class="stat-card stat-peach">
+              <span>Kategori</span>
+              <strong id="categoryCount">0</strong>
+            </div>
+            <div class="stat-card stat-lemon">
+              <span>Dominan</span>
+              <strong id="dominantClass">-</strong>
+            </div>
+          </div>
+          <div class="summary-list" id="summaryList"></div>
+        </div>
+      </section>
+
+      <section class="detail-section torn-top table-panel" id="detailPanel" hidden>
+        <div class="container">
+          <div class="panel table-card">
+            <div class="section-heading">
+              <p class="panel-kicker">DATA OBJEK</p>
+              <h2>Detail Deteksi</h2>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Kelas</th>
+                    <th>Confidence</th>
+                    <th id="diameterHeader">Diameter</th>
+                  </tr>
+                </thead>
+                <tbody id="detailRows"></tbody>
+              </table>
+            </div>
+            <p class="history-note">Hasil ini otomatis tersimpan di <a href="{{ url_for('histori') }}">Histori</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer torn-top">
+      <div class="container">
+        <strong>Klasifikasi Ukuran Telur</strong>
+        <span>Dibuat dengan YOLOv8, OpenCV, dan Flask.</span>
+      </div>
+    </footer>
+
+    <script>
+      const IMG_BASE = "{{ url_for('static', filename='img/') }}";
+      const IMG_EXT = "png";
+
+      const fileInput = document.getElementById("fileInput");
+      const uploadForm = document.getElementById("uploadForm");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const uploadButton = document.getElementById("uploadClassify");
+      const cameraVideo = document.getElementById("cameraVideo");
+      const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+      const cameraStatus = document.getElementById("cameraStatus");
+      const startCameraButton = document.getElementById("startCamera");
+      const stopCameraButton = document.getElementById("stopCamera");
+      const cameraClassifyButton = document.getElementById("cameraClassify");
+      const cameraSource = document.getElementById("cameraSource");
+      const uploadSource = document.getElementById("uploadSource");
+      let cameraStream = null;
+      let isProcessing = false;
+
+      fileInput.addEventListener("change", (event) => {
+        const selectedFile = event.target.files[0];
+        document.getElementById("fileName").textContent = selectedFile
+          ? selectedFile.name
+          : "JPG atau PNG · maksimal 16 MB";
+      });
+
+      function setStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle("is-error", isError);
+      }
+
+      function closeCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((track) => track.stop());
+          cameraStream = null;
+        }
+        cameraVideo.srcObject = null;
+        cameraVideo.hidden = true;
+        cameraPlaceholder.hidden = false;
+        startCameraButton.hidden = false;
+        stopCameraButton.hidden = true;
+        cameraClassifyButton.disabled = true;
+      }
+
+      document.querySelectorAll(".input-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const useCamera = tab.dataset.mode === "camera";
+          document.querySelectorAll(".input-tab").forEach((item) => {
+            const selected = item === tab;
+            item.classList.toggle("is-active", selected);
+            item.setAttribute("aria-selected", String(selected));
+          });
+          cameraSource.hidden = !useCamera;
+          uploadSource.hidden = useCamera;
+          if (!useCamera) {
+            closeCamera();
+            setStatus(cameraStatus, "Kamera belum aktif.");
+          }
+        });
+      });
+
+      startCameraButton.addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus(cameraStatus, "Kamera memerlukan localhost atau koneksi HTTPS.", true);
+          return;
+        }
+        startCameraButton.disabled = true;
+        setStatus(cameraStatus, "Menunggu izin kamera...");
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+          });
+          cameraVideo.srcObject = cameraStream;
+          await cameraVideo.play();
+          cameraVideo.hidden = false;
+          cameraPlaceholder.hidden = true;
+          startCameraButton.hidden = true;
+          stopCameraButton.hidden = false;
+          cameraClassifyButton.disabled = false;
+          setStatus(cameraStatus, "Kamera aktif. Arahkan ke telur lalu klik Mulai Klasifikasi.");
+        } catch (error) {
+          closeCamera();
+          setStatus(
+            cameraStatus,
+            error.name === "NotAllowedError"
+              ? "Izin kamera ditolak. Izinkan akses kamera lalu coba lagi."
+              : "Kamera tidak dapat dibuka. Periksa kamera dan coba lagi.",
+            true
+          );
+        } finally {
+          startCameraButton.disabled = false;
+        }
+      });
+
+      stopCameraButton.addEventListener("click", () => {
+        closeCamera();
+        setStatus(cameraStatus, "Kamera ditutup.");
+      });
+
+      async function sendForAnalysis(blob, filename, source, button, statusEl) {
+        if (isProcessing) return;
+        isProcessing = true;
+        const originalLabel = button.innerHTML;
+        button.disabled = true;
+        button.textContent = "Memproses...";
+        setStatus(statusEl, "Mendeteksi dan mengukur telur, mohon tunggu...");
+        try {
+          const formData = new FormData();
+          formData.append("file", blob, filename);
+          formData.append("source", source);
+          const response = await fetch("/scan", { method: "POST", body: formData });
+          const data = await response.json();
+          if (!response.ok) {
+            clearResults();
+            throw new Error(data.error || "Gagal memproses gambar.");
+          }
+          renderAnalysis(data);
+          setStatus(statusEl, `${data.total_detected} telur terdeteksi dan tersimpan ke histori.`);
+        } catch (error) {
+          clearResults();
+          setStatus(statusEl, error.message || "Gagal memproses gambar.", true);
+        } finally {
+          isProcessing = false;
+          button.innerHTML = originalLabel;
+          button.disabled = source === "camera" && !cameraStream;
+        }
+      }
+
+      uploadForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selectedFile = fileInput.files[0];
+        if (!selectedFile) {
+          setStatus(uploadStatus, "Pilih file gambar terlebih dahulu.", true);
+          return;
+        }
+        sendForAnalysis(selectedFile, selectedFile.name, "upload", uploadButton, uploadStatus);
+      });
+
+      cameraClassifyButton.addEventListener("click", async () => {
+        if (!cameraStream || !cameraVideo.videoWidth) {
+          setStatus(cameraStatus, "Aktifkan kamera terlebih dahulu.", true);
+          return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = cameraVideo.videoWidth;
+        canvas.height = cameraVideo.videoHeight;
+        canvas.getContext("2d").drawImage(cameraVideo, 0, 0);
+        const frame = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+        if (!frame) {
+          setStatus(cameraStatus, "Gagal mengambil gambar dari kamera.", true);
+          return;
+        }
+        sendForAnalysis(frame, "camera-capture.jpg", "camera", cameraClassifyButton, cameraStatus);
+      });
+
+      // Menghapus hasil klasifikasi sebelumnya (dipanggil saat foto gagal dideteksi)
+      function clearResults() {
+        const resultImage = document.getElementById("resultImage");
+        resultImage.hidden = true;
+        resultImage.removeAttribute("src");
+        document.getElementById("emptyState").hidden = false;
+        document.getElementById("summaryPanel").hidden = true;
+        document.getElementById("detailPanel").hidden = true;
+        document.getElementById("summaryList").replaceChildren();
+        document.getElementById("detailRows").replaceChildren();
+        document.getElementById("totalCount").textContent = "0";
+        document.getElementById("categoryCount").textContent = "0";
+        document.getElementById("dominantClass").textContent = "-";
+      }
+
+      function buildSummaryItem(item) {
+        const row = document.createElement("div");
+        row.className = "summary-item";
+
+        const thumb = document.createElement("span");
+        thumb.className = "class-thumb";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.addEventListener("load", () => thumb.classList.add("has-img"));
+        img.addEventListener("error", () => { img.hidden = true; });
+        img.src = `${IMG_BASE}kelas-${item.label.toLowerCase().replace(/\s+/g, "-")}.${IMG_EXT}`;
+        thumb.append(img);
+
+        const label = document.createElement("span");
+        label.textContent = item.label;
+        const count = document.createElement("strong");
+        count.textContent = item.count;
+        row.append(thumb, label, count);
+        return row;
+      }
+
+      function renderAnalysis(data) {
+        const resultImage = document.getElementById("resultImage");
+        resultImage.src = `${data.result_image}?t=${Date.now()}`;
+        resultImage.hidden = false;
+        document.getElementById("emptyState").hidden = true;
+
+        document.getElementById("totalCount").textContent = data.total_detected;
+        document.getElementById("categoryCount").textContent = data.summary.filter((item) => item.count > 0).length;
+        document.getElementById("dominantClass").textContent = data.dominant_label;
+        document.getElementById("summaryList").replaceChildren(...data.summary.map(buildSummaryItem));
+
+        const detailRows = document.getElementById("detailRows");
+        const hasCalibratedDiameter = data.scale_mode === "calibrated";
+        document.getElementById("diameterHeader").hidden = !hasCalibratedDiameter;
+        detailRows.replaceChildren();
+        data.detail_rows.forEach((item) => {
+          const row = document.createElement("tr");
+          const values = [item.Telur, item.Kelas, item.Confidence];
+          if (hasCalibratedDiameter) values.push(item.Diameter);
+          values.forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          });
+          detailRows.append(row);
+        });
+
+        const summaryPanel = document.getElementById("summaryPanel");
+        summaryPanel.hidden = false;
+        document.getElementById("detailPanel").hidden = false;
+        summaryPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    </script>
+  </body>
+</html>

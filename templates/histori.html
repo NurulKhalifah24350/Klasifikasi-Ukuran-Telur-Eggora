@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Histori Pengukuran Telur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <header class="hero hero-compact" id="top" style="--hero-bg: url('{{ url_for('static', filename='img/hero-bg.jpg') }}')">
+      <div class="container">
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a class="brand" href="{{ url_for('index') }}"><span class="brand-egg" aria-hidden="true"></span>Klasifikasi Telur</a>
+          <div class="nav-links">
+            <a href="{{ url_for('index') }}">Beranda</a>
+            <a href="{{ url_for('histori') }}" class="is-active" aria-current="page">Histori</a>
+            <a href="{{ url_for('klasifikasi') }}">Mulai</a>
+          </div>
+        </nav>
+        <div class="hero-copy">
+          <p class="eyebrow">RIWAYAT</p>
+          <h1>Histori Pengukuran Ukuran Telur</h1>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="detail-section torn-top history-section">
+        <div class="container">
+          {% if items %}
+          <div class="history-toolbar">
+            <p><strong>{{ items|length }}</strong> pengukuran tersimpan</p>
+            <form method="post" action="{{ url_for('hapus_semua_histori') }}" onsubmit="return confirm('Hapus seluruh histori pengukuran?');">
+              <button type="submit" class="danger-action">Hapus Semua</button>
+            </form>
+          </div>
+
+          {% for item in items %}
+          <article class="panel history-card">
+            <a class="history-thumb" href="{{ url_for('static', filename=item.gambar) }}" target="_blank" rel="noopener">
+              <img src="{{ url_for('static', filename=item.gambar) }}" alt="Hasil deteksi {{ item.waktu }}" loading="lazy">
+            </a>
+            <div class="history-body">
+              <div class="history-meta">
+                <div>
+                  <p class="panel-kicker">{{ item.sumber|upper }} · {{ item.waktu }}</p>
+                  <h2>{{ item.total }} telur · dominan {{ item.dominan }}</h2>
+                </div>
+                <form method="post" action="{{ url_for('hapus_histori', item_id=item.id) }}" onsubmit="return confirm('Hapus pengukuran ini?');">
+                  <button type="submit" class="danger-action">Hapus</button>
+                </form>
+              </div>
+              <div class="chips">
+                {% for s in item.ringkasan %}<span class="chip">{{ s.label }}: {{ s.count }}</span>{% endfor %}
+                <span class="chip chip-soft">Skala: {{ item.skala }}</span>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>No</th><th>Kelas</th><th>Confidence</th>
+                      {% if item.ada_marker %}<th>Diameter</th>{% endif %}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in item.detail %}
+                    <tr>
+                      <td>{{ row.Telur }}</td>
+                      <td>{{ row.Kelas }}</td>
+                      <td>{{ row.Confidence }}</td>
+                      {% if item.ada_marker %}<td>{{ row.Diameter }}</td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+          {% else %}
+          <div class="panel">
+            <div class="empty-state">
+              <span class="empty-symbol" aria-hidden="true">0</span>
+              <strong>Belum ada histori</strong>
+              <span>Hasil pengukuran akan tersimpan di sini setelah kamu menjalankan klasifikasi.</span>
+              <a class="hero-cta history-cta" href="{{ url_for('klasifikasi') }}">Mulai Klasifikasi</a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer torn-top">
+      <div class="container">
+        <strong>Klasifikasi Ukuran Telur</strong>
+        <span>Dibuat dengan YOLOv8, OpenCV, dan Flask.</span>
+      </div>
+    </footer>
+  </body>
+</html>
